@@ -1,6 +1,7 @@
 package com.yupi.codertestbackend.config;
 
 import com.yupi.codertestbackend.service.ai.InterviewQuestionSearchTool;
+import com.yupi.codertestbackend.service.ai.LearningResourceTool;
 import com.yupi.codertestbackend.service.ai.LevelGenerationAiService;
 import com.yupi.codertestbackend.service.ai.ResultReportAiService;
 import dev.langchain4j.community.model.dashscope.QwenChatModel;
@@ -28,6 +29,9 @@ public class AiConfig {
     
     @Resource
     private InterviewQuestionSearchTool interviewQuestionSearchTool;
+
+    @Resource
+    private LearningResourceTool learningResourceTool;
 
     /**
      * 配置 ChatModel Bean
@@ -58,7 +62,7 @@ public class AiConfig {
     public ResultReportAiService resultReportAiService(ChatModel chatModel) {
         return AiServices.builder(ResultReportAiService.class)
                 .chatModel(chatModel)
-                .tools(interviewQuestionSearchTool)
+                .tools(interviewQuestionSearchTool, learningResourceTool)
                 .build();
     }
 }
