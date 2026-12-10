@@ -85,10 +85,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         
         // 注册成功后设置默认头像（基于用户ID生成固定头像）
-        user.setAvatar(AvatarUtils.getDefaultAvatarByUserId(user.getId()));
+        user.setAvatar(AvatarUtils.getDefaultAvatarByUserId(String.valueOf(user.getId())));
         this.updateById(user);
         
-        return user.getId();
+        return String.valueOf(user.getId());
     }
 
     @Override
@@ -137,7 +137,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         // 从数据库查询（追求性能的话可以注释，直接走缓存）
-        String userId = currentUser.getId();
+        Long userId = currentUser.getId();
         currentUser = this.getById(userId);
         if (currentUser == null) {
             throw new RuntimeException("未登录");
@@ -155,7 +155,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         
         // 如果用户没有头像，设置默认头像
         if (StrUtil.isBlank(userVO.getAvatar())) {
-            userVO.setAvatar(AvatarUtils.getDefaultAvatarByUserId(user.getId()));
+            userVO.setAvatar(AvatarUtils.getDefaultAvatarByUserId(String.valueOf(user.getId())));
         }
         
         return userVO;
@@ -228,7 +228,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                     
                     // 如果用户没有头像，设置默认头像
                     if (StrUtil.isBlank(rankingVO.getAvatar())) {
-                        rankingVO.setAvatar(AvatarUtils.getDefaultAvatarByUserId(user.getId()));
+                        rankingVO.setAvatar(AvatarUtils.getDefaultAvatarByUserId(String.valueOf(user.getId())));
                     }
                     
                     return rankingVO;

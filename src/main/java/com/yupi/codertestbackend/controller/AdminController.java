@@ -111,7 +111,7 @@ public class AdminController {
                 return ResultUtils.error(50000, "添加关卡失败");
             }
 
-            return ResultUtils.success(level.getId());
+            return ResultUtils.success(String.valueOf(level.getId()));
 
         } catch (Exception e) {
             log.error("添加关卡失败", e);

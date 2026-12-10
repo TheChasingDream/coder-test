@@ -17,17 +17,17 @@ public class UserLevel implements Serializable {
      * 主键
      */
     @TableId(type = IdType.ASSIGN_ID)
-    private String id;
+    private Long id;
 
     /**
-     * 用户ID
+     * 用户ID（DB 为 BIGINT，Long 承载；JSON 由全局配置序列化为字符串）
      */
-    private String userId;
+    private Long userId;
 
     /**
      * 关卡ID
      */
-    private String levelId;
+    private Long levelId;
 
     /**
      * 用户选择的选项（JSON格式存储）

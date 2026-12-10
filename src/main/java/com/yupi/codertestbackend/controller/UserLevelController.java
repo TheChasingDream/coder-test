@@ -46,7 +46,7 @@ public class UserLevelController {
             // 获取当前登录用户
             User user = userService.getLoginUser(request);
             
-            UserLevel userLevel = userLevelService.submitAnswer(submitAnswerRequest, user.getId());
+            UserLevel userLevel = userLevelService.submitAnswer(submitAnswerRequest, String.valueOf(user.getId()));
             return ResultUtils.success(userLevel);
         } catch (Exception e) {
             log.error("提交答案失败", e);
@@ -67,7 +67,7 @@ public class UserLevelController {
             // 获取当前登录用户
             User user = userService.getLoginUser(request);
             
-            List<UserLevel> historyList = userLevelService.getUserLevelHistory(user.getId());
+            List<UserLevel> historyList = userLevelService.getUserLevelHistory(String.valueOf(user.getId()));
             return ResultUtils.success(historyList);
         } catch (Exception e) {
             log.error("获取闯关历史失败", e);

@@ -17,7 +17,7 @@ public class Level implements Serializable {
      * 主键
      */
     @TableId(type = IdType.ASSIGN_ID)
-    private String id;
+    private Long id;
 
     /**
      * 关卡名称

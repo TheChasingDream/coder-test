@@ -13,7 +13,7 @@ public class UserRankingVO implements Serializable {
     /**
      * 用户ID
      */
-    private String id;
+    private Long id;
 
     /**
      * 用户昵称

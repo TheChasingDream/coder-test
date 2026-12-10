@@ -37,6 +37,9 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
     @Resource
     private ResultReportAiService resultReportAiService;
 
+    @Resource
+    private UserLevelResultSaver userLevelResultSaver;
+
     @Override
     public UserLevel submitAnswer(SubmitAnswerRequest submitAnswerRequest, String userId) {
         String levelId = submitAnswerRequest.getLevelId();
@@ -92,8 +95,8 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
             
             // 3. 将AI响应转换为UserLevel实体
             UserLevel userLevel = new UserLevel();
-            userLevel.setUserId(userId);
-            userLevel.setLevelId(levelId);
+            userLevel.setUserId(Long.valueOf(userId));
+            userLevel.setLevelId(Long.valueOf(levelId));
             userLevel.setUserOptions(JSONUtil.toJsonStr(userOptions));
             userLevel.setScore(aiResponse.getScore());
             userLevel.setComment(aiResponse.getComment());
@@ -104,17 +107,8 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
             userLevel.setStandardAnswer(aiResponse.getStandardAnswer());
             userLevel.setRecommendedQuestions(aiResponse.getRecommendedQuestions());
 
-            // 4. 保存结果
-            boolean saveResult = this.save(userLevel);
-            if (!saveResult) {
-                throw new RuntimeException("保存用户关卡结果失败");
-            }
-
-            // 5. 更新用户薪资
-            boolean updateResult = userService.updateUserSalary(userId, userLevel.getSalaryChange());
-            if (!updateResult) {
-                log.warn("更新用户薪资失败，用户ID：{}，薪资变化：{}", userId, userLevel.getSalaryChange());
-            }
+            // 4. 保存结果 + 更新薪资（同一事务：要么全成功，要么全回滚）
+            userLevelResultSaver.saveResultAndAdjustSalary(userLevel, userId, userLevel.getSalaryChange());
 
             log.info("用户 {} 完成关卡 {}，得分：{}，薪资变化：{}", userId, levelId, 
                     userLevel.getScore(), userLevel.getSalaryChange());
@@ -157,8 +151,8 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
     private UserLevel createFallbackResult(String userId, String levelId, 
                                          List<String> userOptions, Level level) {
         UserLevel userLevel = new UserLevel();
-        userLevel.setUserId(userId);
-        userLevel.setLevelId(levelId);
+        userLevel.setUserId(Long.valueOf(userId));
+        userLevel.setLevelId(Long.valueOf(levelId));
         userLevel.setUserOptions(JSONUtil.toJsonStr(userOptions));
         userLevel.setScore(60); // 默认及格分数
         userLevel.setComment("系统维护中，暂时无法生成详细评价");
