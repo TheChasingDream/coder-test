@@ -1,5 +1,6 @@
 package com.yupi.codertestbackend.model.dto.level;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -13,21 +14,25 @@ public class LevelAddRequest implements Serializable {
     /**
      * 关卡名称
      */
+    @NotBlank(message = "关卡名称不能为空")
     private String levelName;
 
     /**
      * 关卡需求描述
      */
+    @NotBlank(message = "关卡描述不能为空")
     private String levelDesc;
 
     /**
      * 关卡选项（JSON格式存储）
      */
+    @NotBlank(message = "关卡选项不能为空")
     private String options;
 
     /**
      * 难度等级（简单，中等，困难）
      */
+    @NotBlank(message = "难度不能为空")
     private String difficulty;
 
     /**

@@ -5,11 +5,13 @@ import cn.hutool.crypto.digest.DigestUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yupi.codertestbackend.exception.BusinessException;
 import com.yupi.codertestbackend.mapper.UserMapper;
 import com.yupi.codertestbackend.model.dto.user.UserLoginRequest;
 import com.yupi.codertestbackend.model.dto.user.UserRegisterRequest;
 import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.enums.UserRoleEnum;
+import com.yupi.codertestbackend.model.vo.ErrorCode;
 import com.yupi.codertestbackend.model.vo.UserRankingVO;
 import com.yupi.codertestbackend.model.vo.UserVO;
 import com.yupi.codertestbackend.service.UserService;
@@ -48,16 +50,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         // 校验
         if (StrUtil.hasBlank(username, password, checkPassword)) {
-            throw new RuntimeException("参数为空");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "参数为空");
         }
         if (username.length() < 4) {
-            throw new RuntimeException("用户名过短");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户名过短");
         }
         if (password.length() < 8 || checkPassword.length() < 8) {
-            throw new RuntimeException("用户密码过短");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户密码过短");
         }
         if (!password.equals(checkPassword)) {
-            throw new RuntimeException("两次输入的密码不一致");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "两次输入的密码不一致");
         }
 
         // 检查是否已存在该用户名
@@ -65,7 +67,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         queryWrapper.eq("username", username);
         long count = this.baseMapper.selectCount(queryWrapper);
         if (count > 0) {
-            throw new RuntimeException("用户名已存在");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户名已存在");
         }
 
         // 加密密码
@@ -81,7 +83,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         boolean saveResult = this.save(user);
         if (!saveResult) {
-            throw new RuntimeException("注册失败，数据库错误");
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR.getCode(), "注册失败，数据库错误");
         }
         
         // 注册成功后设置默认头像（基于用户ID生成固定头像）
@@ -98,13 +100,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         // 校验
         if (StrUtil.hasBlank(username, password)) {
-            throw new RuntimeException("参数为空");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "参数为空");
         }
         if (username.length() < 4) {
-            throw new RuntimeException("用户名错误");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户名错误");
         }
         if (password.length() < 8) {
-            throw new RuntimeException("密码错误");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "密码错误");
         }
 
         // 加密
@@ -119,7 +121,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         // 用户不存在
         if (user == null) {
             log.info("user login failed, username cannot match password");
-            throw new RuntimeException("用户不存在或密码错误");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户不存在或密码错误");
         }
 
         // 记录用户的登录态
@@ -133,14 +135,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
         User currentUser = (User) userObj;
         if (currentUser == null || currentUser.getId() == null) {
-            throw new RuntimeException("未登录");
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
         }
 
         // 从数据库查询（追求性能的话可以注释，直接走缓存）
         Long userId = currentUser.getId();
         currentUser = this.getById(userId);
         if (currentUser == null) {
-            throw new RuntimeException("未登录");
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
         }
         return currentUser;
     }
@@ -164,7 +166,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public boolean userLogout(HttpServletRequest request) {
         if (request.getSession().getAttribute(USER_LOGIN_STATE) == null) {
-            throw new RuntimeException("未登录");
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
         }
         // 移除登录态
         request.getSession().removeAttribute(USER_LOGIN_STATE);
@@ -204,7 +206,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void checkAdminAuth(HttpServletRequest request) {
         User user = getLoginUser(request);
         if (!isAdmin(user)) {
-            throw new RuntimeException("无权限访问，仅限管理员");
+            throw new BusinessException(ErrorCode.NO_AUTH_ERROR.getCode(), "无权限访问，仅限管理员");
         }
     }
 

@@ -1,5 +1,6 @@
 package com.yupi.codertestbackend.model.dto.level;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -13,6 +14,7 @@ public class LevelUpdateRequest implements Serializable {
     /**
      * 关卡ID
      */
+    @NotBlank(message = "关卡ID不能为空")
     private String id;
 
     /**

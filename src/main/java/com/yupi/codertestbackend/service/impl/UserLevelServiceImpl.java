@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yupi.codertestbackend.exception.BusinessException;
 import com.yupi.codertestbackend.mapper.UserLevelMapper;
 import com.yupi.codertestbackend.model.dto.ai.LevelOption;
 import com.yupi.codertestbackend.model.dto.ai.ResultReportResponse;
@@ -11,6 +12,7 @@ import com.yupi.codertestbackend.model.dto.level.SubmitAnswerRequest;
 import com.yupi.codertestbackend.model.entity.Level;
 import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.entity.UserLevel;
+import com.yupi.codertestbackend.model.vo.ErrorCode;
 import com.yupi.codertestbackend.service.LevelService;
 import com.yupi.codertestbackend.service.UserLevelService;
 import com.yupi.codertestbackend.service.UserService;
@@ -46,19 +48,19 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
         List<String> userOptions = submitAnswerRequest.getUserOptions();
 
         if (StrUtil.isBlank(levelId) || StrUtil.isBlank(userId)) {
-            throw new RuntimeException("参数不能为空");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "参数不能为空");
         }
 
         // 获取关卡信息
         Level level = levelService.getById(levelId);
         if (level == null) {
-            throw new RuntimeException("关卡不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND_ERROR.getCode(), "关卡不存在");
         }
 
         // 获取用户信息
         User user = userService.getById(userId);
         if (user == null) {
-            throw new RuntimeException("用户不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND_ERROR.getCode(), "用户不存在");
         }
 
         log.info("用户 {} 提交关卡 {} 的答案：{}", userId, levelId, userOptions);
@@ -167,7 +169,7 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
     @Override
     public List<UserLevel> getUserLevelHistory(String userId) {
         if (StrUtil.isBlank(userId)) {
-            throw new RuntimeException("用户ID不能为空");
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户ID不能为空");
         }
 
         QueryWrapper<UserLevel> queryWrapper = new QueryWrapper<>();
