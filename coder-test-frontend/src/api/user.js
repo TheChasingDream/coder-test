@@ -19,3 +19,8 @@ export const logout = () => {
 export const getCurrentUser = () => {
   return request.get('/user/current')
 }
+
+// 修改昵称
+export const updateNickname = (data) => {
+  return request.post('/user/update-nickname', data)
+}

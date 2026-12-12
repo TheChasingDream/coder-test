@@ -48,13 +48,17 @@
                   <el-icon><Clock /></el-icon>
                   闯关历史
                 </el-dropdown-item>
-                <el-dropdown-item 
-                  v-if="isAdmin" 
+                <el-dropdown-item
+                  v-if="isAdmin"
                   @click="$router.push('/admin')"
                   divided
                 >
                   <el-icon><Setting /></el-icon>
                   管理后台
+                </el-dropdown-item>
+                <el-dropdown-item @click="openNicknameDialog">
+                  <el-icon><Edit /></el-icon>
+                  修改昵称
                 </el-dropdown-item>
                 <el-dropdown-item divided @click="handleLogout">
                   <el-icon><SwitchButton /></el-icon>
@@ -66,12 +70,26 @@
         </div>
       </div>
     </div>
+
+    <el-dialog v-model="nicknameDialogVisible" title="修改昵称" width="360px">
+      <el-input
+        v-model="nicknameInput"
+        maxlength="20"
+        show-word-limit
+        placeholder="请输入新昵称"
+      />
+      <template #footer>
+        <el-button @click="nicknameDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="nicknameSubmitting" @click="submitNickname">保存</el-button>
+      </template>
+    </el-dialog>
   </el-header>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 import { 
   Flag,
@@ -81,7 +99,8 @@ import {
   SwitchButton, 
   Coin,
   User,
-  Setting
+  Setting,
+  Edit
 } from '@element-plus/icons-vue'
 
 // Props
@@ -106,6 +125,33 @@ const handleLogoClick = () => {
 const handleLogout = async () => {
   await userStore.logoutUser()
   router.push('/')
+}
+
+// ===== 修改昵称 =====
+const nicknameDialogVisible = ref(false)
+const nicknameInput = ref('')
+const nicknameSubmitting = ref(false)
+
+const openNicknameDialog = () => {
+  nicknameInput.value = user.value?.nickname || ''
+  nicknameDialogVisible.value = true
+}
+
+const submitNickname = async () => {
+  const nickname = nicknameInput.value.trim()
+  if (!nickname) {
+    ElMessage.warning('昵称不能为空')
+    return
+  }
+  nicknameSubmitting.value = true
+  try {
+    await userStore.updateNickname(nickname)
+    nicknameDialogVisible.value = false
+  } catch (e) {
+    // 错误提示已由 request.js 拦截器统一弹出
+  } finally {
+    nicknameSubmitting.value = false
+  }
 }
 </script>
 

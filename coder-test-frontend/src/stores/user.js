@@ -58,6 +58,14 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  // 修改昵称
+  const updateNickname = async (nickname) => {
+    const updatedUser = await userApi.updateNickname({ nickname })
+    user.value = updatedUser
+    ElMessage.success('昵称已更新')
+    return updatedUser
+  }
+
   // 更新用户薪资
   const updateUserSalary = (newSalary) => {
     if (user.value) {
@@ -72,6 +80,7 @@ export const useUserStore = defineStore('user', () => {
     registerUser,
     logoutUser,
     getCurrentUser,
+    updateNickname,
     updateUserSalary
   }
 })
