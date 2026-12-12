@@ -5,6 +5,7 @@ import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.entity.UserLevel;
 import com.yupi.codertestbackend.model.vo.BaseResponse;
 import com.yupi.codertestbackend.model.vo.ResultUtils;
+import com.yupi.codertestbackend.service.AiRateLimiter;
 import com.yupi.codertestbackend.service.UserLevelService;
 import com.yupi.codertestbackend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,11 +32,15 @@ public class UserLevelController {
     @Resource
     private UserService userService;
 
+    @Resource
+    private AiRateLimiter aiRateLimiter;
+
     @PostMapping("/submit")
     @Operation(summary = "提交答案")
     public BaseResponse<UserLevel> submitAnswer(@Valid @RequestBody SubmitAnswerRequest submitAnswerRequest,
                                                 HttpServletRequest request) {
         User user = userService.getLoginUser(request);
+        aiRateLimiter.check(user.getId());
         UserLevel userLevel = userLevelService.submitAnswer(submitAnswerRequest, String.valueOf(user.getId()));
         return ResultUtils.success(userLevel);
     }
