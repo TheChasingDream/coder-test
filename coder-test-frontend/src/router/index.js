@@ -62,29 +62,22 @@ const router = createRouter({
 // 路由守卫
 router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
-  
-  
-  if (to.meta.requiresAuth) {
-    // 如果需要认证但用户未登录，尝试获取用户信息
-    if (!userStore.isLoggedIn) {
-      await userStore.getCurrentUser()
-      
-      // 再次检查登录状态
-      if (!userStore.isLoggedIn) {
-        next('/login')
-        return
-      }
-    }
 
-    // 检查管理员权限
-    if (to.meta.requiresAdmin) {
-      if (!userStore.user || userStore.user.userRole !== 'admin') {
-        next('/')
-        return
-      }
-    }
+  // 首次进入时统一拉取一次登录态，避免 App/守卫多处重复请求
+  if (!userStore.userLoaded) {
+    await userStore.getCurrentUser()
   }
-  
+
+  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
+    next('/login')
+    return
+  }
+
+  if (to.meta.requiresAdmin && (!userStore.user || userStore.user.userRole !== 'admin')) {
+    next('/')
+    return
+  }
+
   next()
 })
 

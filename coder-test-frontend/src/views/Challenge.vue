@@ -54,6 +54,15 @@
               <el-icon><VideoPlay /></el-icon>
               AI 实时讲解（流式）
             </el-button>
+            <el-button
+              v-if="streaming"
+              type="danger"
+              size="large"
+              @click="stopStream"
+              style="margin-left: 12px;"
+            >
+              停止
+            </el-button>
 
             <div v-if="streaming || streamText" class="stream-panel">
               <div class="stream-title">
@@ -73,12 +82,13 @@
               <div class="loading-text">正在生成关卡中...</div>
               <div class="progress-container">
                 <el-progress 
-                  :percentage="generateProgress" 
+                  :percentage="100"
+                  :indeterminate="true"
+                  :duration="2" 
                   :stroke-width="6"
                   :show-text="false"
                   color="#DAA520"
                 />
-                <div class="progress-text">{{ generateProgress }}%</div>
               </div>
             </div>
           </div>
@@ -264,7 +274,7 @@
                   @click="resetLevel"
                 >
                   <el-icon><Refresh /></el-icon>
-                  重新生成
+                  重新选择
                 </el-button>
               </div>
               
@@ -279,12 +289,13 @@
                 <div class="loading-text">正在提交答案...</div>
                 <div class="progress-container">
                   <el-progress 
-                    :percentage="submitProgress" 
+                    :percentage="100"
+                    :indeterminate="true"
+                    :duration="2" 
                     :stroke-width="6"
                     :show-text="false"
                     color="#DAA520"
                   />
-                  <div class="progress-text">{{ submitProgress }}%</div>
                 </div>
               </div>
             </div>
@@ -389,7 +400,10 @@ const startStream = () => {
     streamText.value += event.data
   }
   streamEventSource.onerror = () => {
-    // 服务器正常结束时关闭连接也会触发 onerror，这里关闭以避免自动重连
+    // 服务器正常结束也会触发 onerror；若全程未收到内容，视为失败并提示
+    if (!streamText.value) {
+      ElMessage.warning('AI 讲解中断，请稍后重试')
+    }
     stopStream()
   }
 }
@@ -616,11 +630,8 @@ const submitAnswer = async () => {
     
     const result = await submitAnswerAPI(submitData)
     
-    // 更新用户薪资
-    if (result.salaryChange) {
-      const newSalary = user.value.salary + result.salaryChange
-      userStore.updateUserSalary(newSalary)
-    }
+    // 薪资以后端为准：后端已原子更新，刷新当前用户同步到界面
+    await userStore.getCurrentUser()
     
     // 完成进度条
     completeProgress(submitProgress)

@@ -8,16 +8,7 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
-import { useUserStore } from './stores/user'
 import GlobalFooter from './components/GlobalFooter.vue'
-
-const userStore = useUserStore()
-
-onMounted(async () => {
-  // 应用启动时尝试获取当前用户信息
-  await userStore.getCurrentUser()
-})
 </script>
 
 <style>

@@ -6,6 +6,7 @@ import { ElMessage } from 'element-plus'
 export const useUserStore = defineStore('user', () => {
   const user = ref(null)
   const isLoggedIn = ref(false)
+  const userLoaded = ref(false) // 是否已尝试拉取过登录态，避免首屏重复请求
 
   // 登录
   const loginUser = async (loginData) => {
@@ -13,6 +14,7 @@ export const useUserStore = defineStore('user', () => {
       const userData = await userApi.login(loginData)
       user.value = userData
       isLoggedIn.value = true
+      userLoaded.value = true
       ElMessage.success('登录成功')
       return userData
     } catch (error) {
@@ -36,6 +38,7 @@ export const useUserStore = defineStore('user', () => {
       await userApi.logout()
       user.value = null
       isLoggedIn.value = false
+      userLoaded.value = true
       ElMessage.success('注销成功')
     } catch (error) {
       console.error('注销失败:', error)
@@ -53,6 +56,8 @@ export const useUserStore = defineStore('user', () => {
       user.value = null
       isLoggedIn.value = false
       return null
+    } finally {
+      userLoaded.value = true
     }
   }
 
@@ -74,6 +79,7 @@ export const useUserStore = defineStore('user', () => {
   return {
     user,
     isLoggedIn,
+    userLoaded,
     loginUser,
     registerUser,
     logoutUser,
