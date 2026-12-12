@@ -126,14 +126,14 @@ const validateCheckPassword = (rule, value, callback) => {
 const registerRules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+    { min: 4, max: 20, message: '用户名长度在 4 到 20 个字符', trigger: 'blur' }
   ],
   nickname: [
     { max: 20, message: '昵称长度不能超过 20 个字符', trigger: 'blur' }
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, max: 20, message: '密码长度在 6 到 20 个字符', trigger: 'blur' }
+    { min: 8, max: 20, message: '密码长度在 8 到 20 个字符', trigger: 'blur' }
   ],
   checkPassword: [
     { required: true, message: '请确认密码', trigger: 'blur' },

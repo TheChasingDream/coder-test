@@ -194,7 +194,7 @@
           
           <div class="level-desc">
             <h3>需求描述：</h3>
-            <div class="desc-content" v-html="formatDescription(currentLevel.levelDesc)"></div>
+            <div class="desc-content">{{ currentLevel.levelDesc }}</div>
           </div>
         </el-card>
 
@@ -492,12 +492,6 @@ const getDifficultyType = (difficulty) => {
     case '困难': return 'danger'
     default: return 'info'
   }
-}
-
-const formatDescription = (desc) => {
-  if (!desc) return ''
-  // 将换行符转换为 <br> 标签，保持原有格式
-  return desc.replace(/\n/g, '<br>')
 }
 
 // 生成关卡
@@ -1004,6 +998,7 @@ onUnmounted(() => {
 .desc-content {
   color: var(--text-secondary);
   line-height: 1.8;
+  white-space: pre-wrap;
   background: var(--bg-secondary);
   padding: 25px;
   border-radius: 12px;
