@@ -38,12 +38,13 @@
       <div class="footer-section about-section">
         <h5 class="footer-title">关注我们</h5>
         <div class="qrcode-section">
-          <img 
-            :src="qrcodeImage" 
+          <img
+            :src="qrcodeImage"
             alt="微信公众号"
             class="qrcode-image"
-            width="65" 
+            width="65"
             height="65"
+            loading="lazy"
           />
           <span class="qrcode-text">扫码关注<br>站长鱼皮的公众号</span>
         </div>
@@ -66,7 +67,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Trophy } from '@element-plus/icons-vue'
-import qrcodeImage from '../assets/qrcode.jpg'
+import qrcodeImage from '../assets/qrcode.jpg?format=webp'
 
 // 获取当前年份
 const currentYear = computed(() => {

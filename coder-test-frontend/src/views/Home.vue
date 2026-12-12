@@ -6,7 +6,7 @@
     <!-- 主横幅区域 -->
     <div class="hero-section">
       <div class="hero-banner">
-        <img :src="bannerImage" alt="技术练兵场" class="banner-image" />
+        <img :src="bannerImage" alt="技术练兵场" class="banner-image" fetchpriority="high" />
         <div class="hero-overlay">
           <div class="hero-content">
             <h1 class="hero-title">程序员技术练兵场</h1>
@@ -143,7 +143,7 @@ import {
   User,
   Trophy
 } from '@element-plus/icons-vue'
-import bannerImage from '../assets/banner.png'
+import bannerImage from '../assets/banner.png?format=webp'
 import GlobalNavbar from '../components/GlobalNavbar.vue'
 
 const router = useRouter()

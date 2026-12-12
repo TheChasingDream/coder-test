@@ -3,19 +3,21 @@ import vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import { imagetools } from 'vite-imagetools'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
-    // 自动按需引入 Element Plus 的 API（ElMessage / ElLoading 等）
+    imagetools(),
+    // 按需引入 Element Plus API，并自动带上对应样式
     AutoImport({
-      resolvers: [ElementPlusResolver({ importStyle: false })],
+      resolvers: [ElementPlusResolver({ importStyle: 'css' })],
       dts: false
     }),
-    // 自动按需引入 Element Plus 组件（<el-*>）与指令（v-loading）
+    // 按需引入 Element Plus 组件/指令，并自动带上对应样式
     Components({
-      resolvers: [ElementPlusResolver({ importStyle: false })],
+      resolvers: [ElementPlusResolver({ importStyle: 'css' })],
       dts: false
     })
   ],
@@ -24,8 +26,20 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8123',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '/api')
+        changeOrigin: true
+      }
+    }
+  },
+  build: {
+    chunkSizeWarningLimit: 1600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // 仅把稳定的 Vue 运行时单独成块（利于长期缓存）；其余交给 Vite 按路由默认拆分
+          if (id.includes('node_modules') && (id.includes('vue-router') || id.includes('pinia') || id.includes('/vue/') || id.includes('@vue/'))) {
+            return 'vue-vendor'
+          }
+        }
       }
     }
   }

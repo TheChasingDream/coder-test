@@ -1,7 +1,10 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-// 保留完整样式作为兜底；组件/图标已改为按需引入
-import 'element-plus/dist/index.css'
+// Element Plus 样式按需：组件样式由 resolver 注入，这里补基础变量与编程式组件样式
+import 'element-plus/theme-chalk/base.css'
+import 'element-plus/es/components/message/style/css'
+import 'element-plus/es/components/message-box/style/css'
+import 'element-plus/es/components/loading/style/css'
 
 import App from './App.vue'
 import router from './router'
