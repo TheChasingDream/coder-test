@@ -23,6 +23,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 用户服务实现
@@ -41,6 +42,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      */
     public static final String USER_LOGIN_STATE = "user_login";
 
+    @Transactional
     @Override
     public String userRegister(UserRegisterRequest userRegisterRequest) {
         String username = userRegisterRequest.getUsername();
@@ -88,7 +90,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         
         // 注册成功后设置默认头像（基于用户ID生成固定头像）
         user.setAvatar(AvatarUtils.getDefaultAvatarByUserId(String.valueOf(user.getId())));
-        this.updateById(user);
+        if (!this.updateById(user)) {
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR.getCode(), "设置默认头像失败");
+        }
         
         return String.valueOf(user.getId());
     }
