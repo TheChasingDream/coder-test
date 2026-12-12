@@ -446,8 +446,6 @@ const formatDescription = (desc) => {
 
 // 生成关卡
 const generateLevel = async () => {
-  console.log('用户信息:', user.value)
-  console.log('用户薪资:', user.value?.salary)
   
   if (!user.value) {
     ElMessage.error('用户未登录，请先登录')
@@ -457,7 +455,6 @@ const generateLevel = async () => {
   
   // 如果用户没有薪资信息，设置默认薪资为 5000
   const userSalary = user.value.salary || 5000
-  console.log('使用的薪资:', userSalary)
 
   generating.value = true
   // 启动进度条模拟
@@ -569,7 +566,6 @@ const submitAnswer = async () => {
     }
     
     const result = await submitAnswerAPI(submitData)
-    console.log('提交答案结果:', result)
     
     // 更新用户薪资
     if (result.salaryChange) {
@@ -582,7 +578,6 @@ const submitAnswer = async () => {
     
     // 短暂延迟后跳转，让用户看到100%
     setTimeout(() => {
-      console.log('准备跳转到结果页面:', `/result/${result.id}`)
       router.push(`/result/${result.id}`)
     }, 300)
     

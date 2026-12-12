@@ -56,19 +56,14 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
   
-  console.log('路由守卫 - 目标路径:', to.path)
-  console.log('路由守卫 - 当前登录状态:', userStore.isLoggedIn)
-  console.log('路由守卫 - 用户数据:', userStore.user)
   
   if (to.meta.requiresAuth) {
     // 如果需要认证但用户未登录，尝试获取用户信息
     if (!userStore.isLoggedIn) {
-      console.log('路由守卫 - 尝试获取用户信息')
       await userStore.getCurrentUser()
       
       // 再次检查登录状态
       if (!userStore.isLoggedIn) {
-        console.log('路由守卫 - 用户未登录，跳转到登录页')
         next('/login')
         return
       }
@@ -77,14 +72,12 @@ router.beforeEach(async (to, from, next) => {
     // 检查管理员权限
     if (to.meta.requiresAdmin) {
       if (!userStore.user || userStore.user.userRole !== 'admin') {
-        console.log('路由守卫 - 无管理员权限')
         next('/')
         return
       }
     }
   }
   
-  console.log('路由守卫 - 允许访问')
   next()
 })
 

@@ -46,12 +46,10 @@ export const useUserStore = defineStore('user', () => {
   const getCurrentUser = async () => {
     try {
       const userData = await userApi.getCurrentUser()
-      console.log('获取到的用户数据:', userData)
       user.value = userData
       isLoggedIn.value = true
       return userData
     } catch (error) {
-      console.log('获取用户信息失败:', error)
       user.value = null
       isLoggedIn.value = false
       return null
