@@ -60,12 +60,10 @@ public class LevelServiceImpl extends ServiceImpl<LevelMapper, Level> implements
             
         } catch (Exception e) {
             log.error("AI生成关卡失败，用户薪资：{}，学习方向：{}，错误信息：{}", salary, direction, e.getMessage(), e);
-            
-            // 降级处理：返回一个默认关卡
+
+            // 降级处理：返回临时关卡，但【不落库】，避免污染 level 表
             Level fallbackLevel = createFallbackLevel(salary, direction);
-            this.save(fallbackLevel);
-            
-            log.warn("使用降级关卡，关卡ID：{}", fallbackLevel.getId());
+            log.warn("AI 不可用，返回临时关卡（未入库）");
             return fallbackLevel;
         }
     }
