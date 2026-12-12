@@ -3,6 +3,7 @@ package com.yupi.codertestbackend.service.impl;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.codertestbackend.exception.BusinessException;
 import com.yupi.codertestbackend.mapper.UserLevelMapper;
@@ -21,7 +22,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import jakarta.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用户关卡服务实现
@@ -167,16 +170,43 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
     }
 
     @Override
-    public List<UserLevel> getUserLevelHistory(String userId) {
+    public Page<UserLevel> getUserLevelHistory(String userId, long current, long pageSize) {
         if (StrUtil.isBlank(userId)) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户ID不能为空");
         }
-
         QueryWrapper<UserLevel> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("userId", userId);
         queryWrapper.orderByDesc("createTime");
+        return this.page(new Page<>(current, pageSize), queryWrapper);
+    }
 
-        return this.list(queryWrapper);
+    @Override
+    public Map<String, Object> getUserLevelStats(String userId) {
+        if (StrUtil.isBlank(userId)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户ID不能为空");
+        }
+        QueryWrapper<UserLevel> queryWrapper = new QueryWrapper<>();
+        queryWrapper.select("COUNT(*) AS totalCount",
+                        "COALESCE(AVG(score), 0) AS avgScore",
+                        "COALESCE(SUM(salaryChange), 0) AS totalSalaryChange")
+                .eq("userId", userId);
+        List<Map<String, Object>> rows = this.baseMapper.selectMaps(queryWrapper);
+        Map<String, Object> row = rows.isEmpty() ? Map.of() : rows.get(0);
+
+        // 统一成 Integer/Double 数值，避免 COUNT 返回 Long 被全局 Long->String 序列化成字符串
+        Map<String, Object> result = new HashMap<>();
+        result.put("totalCount", toInt(row.get("totalCount")));
+        result.put("avgScore", (int) Math.round(toDouble(row.get("avgScore"))));
+        result.put("totalSalaryChange", toInt(row.get("totalSalaryChange")));
+        return result;
+    }
+
+    private static int toInt(Object value) {
+        return value instanceof Number n ? n.intValue() : 0;
+    }
+
+    private static double toDouble(Object value) {
+        return value instanceof Number n ? n.doubleValue() : 0;
     }
 }
 

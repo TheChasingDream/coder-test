@@ -29,7 +29,7 @@
                   <el-icon size="30"><Trophy /></el-icon>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-number">{{ historyList.length }}</div>
+                  <div class="stat-number">{{ stats.totalCount }}</div>
                   <div class="stat-label">总挑战次数</div>
                 </div>
               </div>
@@ -139,6 +139,17 @@
               </div>
             </div>
           </div>
+
+          <div v-if="total > 0" class="pagination-wrapper">
+            <el-pagination
+              background
+              layout="prev, pager, next, total"
+              :total="total"
+              :page-size="pageSize"
+              :current-page="currentPage"
+              @current-change="handlePageChange"
+            />
+          </div>
         </el-card>
       </div>
     </div>
@@ -149,7 +160,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
-import { getUserLevelHistory } from '../api/userLevel'
+import { getUserLevelHistory, getUserLevelStats } from '../api/userLevel'
 import { ElMessage } from 'element-plus'
 import {
   Trophy,
@@ -168,18 +179,14 @@ const userStore = useUserStore()
 const user = computed(() => userStore.user)
 const loading = ref(false)
 const historyList = ref([])
+const total = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(5)
+const stats = ref({ totalCount: 0, avgScore: 0, totalSalaryChange: 0 })
 
-// 计算平均分数
-const averageScore = computed(() => {
-  if (historyList.value.length === 0) return 0
-  const total = historyList.value.reduce((sum, item) => sum + (item.score || 0), 0)
-  return Math.round(total / historyList.value.length)
-})
-
-// 计算总薪资变化
-const totalSalaryChange = computed(() => {
-  return historyList.value.reduce((sum, item) => sum + (item.salaryChange || 0), 0)
-})
+// 平均分 / 薪资总变化来自后端统计接口（全量聚合，不受分页影响）
+const averageScore = computed(() => stats.value.avgScore || 0)
+const totalSalaryChange = computed(() => stats.value.totalSalaryChange || 0)
 
 // 薪资变化样式类
 const totalSalaryChangeClass = computed(() => {
@@ -228,18 +235,35 @@ const viewResult = (id) => {
   router.push(`/result/${id}`)
 }
 
-// 获取历史记录
+// 分页获取历史记录
 const fetchHistory = async () => {
   loading.value = true
   try {
-    const data = await getUserLevelHistory()
-    historyList.value = data || []
+    const data = await getUserLevelHistory(currentPage.value, pageSize.value)
+    historyList.value = data?.records || []
+    total.value = data?.total || 0
   } catch (error) {
     console.error('获取历史记录失败:', error)
     ElMessage.error('获取历史记录失败')
   } finally {
     loading.value = false
   }
+}
+
+// 获取统计信息
+const fetchStats = async () => {
+  try {
+    const data = await getUserLevelStats()
+    stats.value = data || { totalCount: 0, avgScore: 0, totalSalaryChange: 0 }
+  } catch (error) {
+    console.error('获取统计信息失败:', error)
+  }
+}
+
+// 切换页码
+const handlePageChange = (page) => {
+  currentPage.value = page
+  fetchHistory()
 }
 
 // 刷新历史记录
@@ -253,6 +277,7 @@ onMounted(() => {
     return
   }
   fetchHistory()
+  fetchStats()
 })
 </script>
 
@@ -496,6 +521,12 @@ onMounted(() => {
 .empty-state :deep(.el-empty__description) {
   color: var(--text-secondary);
   font-size: 16px;
+}
+
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
 }
 
 @media (max-width: 768px) {

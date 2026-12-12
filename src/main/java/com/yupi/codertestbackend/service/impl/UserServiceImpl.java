@@ -228,22 +228,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (StrUtil.isBlank(userId)) {
             return false;
         }
-
-        User user = this.getById(userId);
-        if (user == null) {
-            return false;
-        }
-
-        int newSalary = user.getSalary() + salaryChange;
-        // 薪资不能为负数
-        if (newSalary < 0) {
-            newSalary = 0;
-        }
-
+        // 原子更新：salary = GREATEST(salary + change, 0)，避免"读-算-写"并发丢失更新
         UpdateWrapper<User> updateWrapper = new UpdateWrapper<>();
         updateWrapper.eq("id", userId);
-        updateWrapper.set("salary", newSalary);
-
+        updateWrapper.setSql("salary = GREATEST(salary + " + salaryChange + ", 0)");
         return this.update(updateWrapper);
     }
 

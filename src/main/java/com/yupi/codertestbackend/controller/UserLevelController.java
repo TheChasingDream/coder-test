@@ -1,5 +1,6 @@
 package com.yupi.codertestbackend.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yupi.codertestbackend.model.dto.level.SubmitAnswerRequest;
 import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.entity.UserLevel;
@@ -15,7 +16,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -46,11 +47,21 @@ public class UserLevelController {
     }
 
     @GetMapping("/history")
-    @Operation(summary = "获取闯关历史")
-    public BaseResponse<List<UserLevel>> getUserLevelHistory(HttpServletRequest request) {
+    @Operation(summary = "分页获取闯关历史")
+    public BaseResponse<Page<UserLevel>> getUserLevelHistory(HttpServletRequest request,
+                                                             @RequestParam(defaultValue = "1") long current,
+                                                             @RequestParam(defaultValue = "10") long pageSize) {
         User user = userService.getLoginUser(request);
-        List<UserLevel> historyList = userLevelService.getUserLevelHistory(String.valueOf(user.getId()));
-        return ResultUtils.success(historyList);
+        Page<UserLevel> page = userLevelService.getUserLevelHistory(String.valueOf(user.getId()), current, pageSize);
+        return ResultUtils.success(page);
+    }
+
+    @GetMapping("/history/stats")
+    @Operation(summary = "获取闯关统计")
+    public BaseResponse<Map<String, Object>> getUserLevelStats(HttpServletRequest request) {
+        User user = userService.getLoginUser(request);
+        Map<String, Object> stats = userLevelService.getUserLevelStats(String.valueOf(user.getId()));
+        return ResultUtils.success(stats);
     }
 
     @GetMapping("/{id}")

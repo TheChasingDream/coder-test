@@ -10,7 +10,12 @@ export const getUserLevelDetail = (id) => {
   return request.get(`/user-level/${id}`)
 }
 
-// 获取闯关历史
-export const getUserLevelHistory = () => {
-  return request.get('/user-level/history')
+// 分页获取闯关历史
+export const getUserLevelHistory = (current = 1, pageSize = 10) => {
+  return request.get('/user-level/history', { params: { current, pageSize } })
+}
+
+// 获取闯关统计
+export const getUserLevelStats = () => {
+  return request.get('/user-level/history/stats')
 }

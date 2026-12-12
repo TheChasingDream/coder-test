@@ -1,10 +1,11 @@
 package com.yupi.codertestbackend.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yupi.codertestbackend.model.dto.level.SubmitAnswerRequest;
 import com.yupi.codertestbackend.model.entity.UserLevel;
 
-import java.util.List;
+import java.util.Map;
 
 /**
  * 用户关卡服务
@@ -21,11 +22,21 @@ public interface UserLevelService extends IService<UserLevel> {
     UserLevel submitAnswer(SubmitAnswerRequest submitAnswerRequest, String userId);
 
     /**
-     * 获取用户闯关历史
+     * 分页获取用户闯关历史
+     *
+     * @param userId   用户ID
+     * @param current  当前页
+     * @param pageSize 每页大小
+     * @return 分页结果
+     */
+    Page<UserLevel> getUserLevelHistory(String userId, long current, long pageSize);
+
+    /**
+     * 获取用户闯关统计（总次数、平均分、薪资总变化）
      *
      * @param userId 用户ID
-     * @return 闯关历史列表
+     * @return 统计 Map
      */
-    List<UserLevel> getUserLevelHistory(String userId);
+    Map<String, Object> getUserLevelStats(String userId);
 }
 
