@@ -196,11 +196,9 @@ const totalSalaryChangeClass = computed(() => {
 })
 
 
-// 获取关卡名称（从用户选择的选项中提取或使用默认名称）
+// 关卡名称（后端已随历史记录返回 levelName）
 const getLevelName = (item) => {
-  // 这里可以根据实际需要从 levelId 获取关卡名称
-  // 由于后端接口没有直接返回关卡名称，暂时使用默认格式
-  return `技术挑战 #${item.id.toString().slice(-6)}`
+  return item.levelName || `技术挑战 #${String(item.id).slice(-6)}`
 }
 
 // 获取分数类型
@@ -244,7 +242,6 @@ const fetchHistory = async () => {
     total.value = data?.total || 0
   } catch (error) {
     console.error('获取历史记录失败:', error)
-    ElMessage.error('获取历史记录失败')
   } finally {
     loading.value = false
   }

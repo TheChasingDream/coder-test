@@ -528,7 +528,6 @@ const generateLevel = async () => {
     }, 200)
   } catch (error) {
     console.error('生成关卡失败:', error)
-    ElMessage.error('生成关卡失败，请重试')
   } finally {
     // 清理进度条定时器
     stopProgress(generateProgressInterval)
@@ -633,7 +632,6 @@ const submitAnswer = async () => {
     
   } catch (error) {
     console.error('提交答案失败:', error)
-    ElMessage.error('提交答案失败，请重试')
     
     // 清理进度条定时器
     stopProgress(submitProgressInterval)
@@ -662,7 +660,6 @@ const loadFeaturedLevels = async () => {
     featuredTotal.value = response.total || 0
   } catch (error) {
     console.error('获取精选关卡失败:', error)
-    ElMessage.error('获取精选关卡失败')
   } finally {
     featuredLoading.value = false
   }

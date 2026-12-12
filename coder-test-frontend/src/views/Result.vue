@@ -9,7 +9,7 @@
         <div class="score-section">
           <el-card class="score-card">
             <div class="score-display">
-              <div class="score-circle" :class="getScoreClass(resultData.score)">
+              <div class="score-circle" :class="getScoreClass(resultData.score)" :style="{ '--score-percent': Math.max(0, Math.min(100, resultData.score || 0)) + '%' }">
                 <div class="score-number">{{ resultData.score }}</div>
                 <div class="score-label">分</div>
               </div>
@@ -264,7 +264,6 @@ const fetchResultDetail = async () => {
     resultData.value = data
   } catch (error) {
     console.error('获取结果详情失败:', error)
-    ElMessage.error('获取结果详情失败')
     router.push('/history')
   } finally {
     loading.value = false

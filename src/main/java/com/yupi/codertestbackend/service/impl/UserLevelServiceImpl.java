@@ -25,6 +25,9 @@ import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 用户关卡服务实现
@@ -177,7 +180,22 @@ public class UserLevelServiceImpl extends ServiceImpl<UserLevelMapper, UserLevel
         QueryWrapper<UserLevel> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("userId", userId);
         queryWrapper.orderByDesc("createTime");
-        return this.page(new Page<>(current, pageSize), queryWrapper);
+        Page<UserLevel> page = this.page(new Page<>(current, pageSize), queryWrapper);
+
+        // 回填关卡名称，供历史列表展示真实关卡名
+        List<UserLevel> records = page.getRecords();
+        if (!records.isEmpty()) {
+            Set<Long> levelIds = records.stream()
+                    .map(UserLevel::getLevelId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+            if (!levelIds.isEmpty()) {
+                Map<Long, String> nameMap = levelService.listByIds(levelIds).stream()
+                        .collect(Collectors.toMap(Level::getId, Level::getLevelName, (a, b) -> a));
+                records.forEach(r -> r.setLevelName(nameMap.get(r.getLevelId())));
+            }
+        }
+        return page;
     }
 
     @Override

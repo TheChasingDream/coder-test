@@ -75,6 +75,12 @@ public class UserLevel implements Serializable {
     private String recommendedQuestions;
 
     /**
+     * 关卡名称（非表字段，历史列表展示时填充）
+     */
+    @TableField(exist = false)
+    private String levelName;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

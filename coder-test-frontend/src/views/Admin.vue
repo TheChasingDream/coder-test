@@ -73,7 +73,7 @@
                 <el-option label="置顶" :value="9999" />
               </el-select>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="24" style="text-align: right;">
               <el-button type="primary" @click="handleSearch">
                 <el-icon><Search /></el-icon>
                 搜索
@@ -417,7 +417,6 @@ const handleSearch = async () => {
     total.value = response.total || 0
   } catch (error) {
     console.error('查询关卡失败:', error)
-    ElMessage.error('查询关卡失败')
   } finally {
     loading.value = false
   }
@@ -453,7 +452,6 @@ const batchSetPriority = async (priority) => {
     handleSearch()
   } catch (error) {
     console.error('批量设置优先级失败:', error)
-    ElMessage.error('批量设置失败')
   }
 }
 
@@ -476,7 +474,6 @@ const setFeatured = async (row) => {
   } catch (error) {
     if (error !== 'cancel') {
       console.error('设置精选失败:', error)
-      ElMessage.error('设置失败')
     }
   }
 }
@@ -500,7 +497,6 @@ const cancelFeatured = async (row) => {
   } catch (error) {
     if (error !== 'cancel') {
       console.error('取消精选失败:', error)
-      ElMessage.error('取消失败')
     }
   }
 }
@@ -531,7 +527,6 @@ const deleteLevel = async (row) => {
   } catch (error) {
     if (error !== 'cancel') {
       console.error('删除关卡失败:', error)
-      ElMessage.error('删除失败')
     }
   }
 }

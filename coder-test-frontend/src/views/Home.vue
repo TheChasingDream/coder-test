@@ -185,7 +185,6 @@ const loadRanking = async () => {
     rankingList.value = data || []
   } catch (error) {
     console.error('获取排行榜失败:', error)
-    ElMessage.error('获取排行榜失败')
   } finally {
     rankingLoading.value = false
   }
