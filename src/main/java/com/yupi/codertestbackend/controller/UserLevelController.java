@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 用户关卡接口
@@ -49,10 +50,16 @@ public class UserLevelController {
 
     @GetMapping("/{id}")
     @Operation(summary = "获取闯关详情")
-    public BaseResponse<UserLevel> getUserLevelById(@PathVariable String id) {
+    public BaseResponse<UserLevel> getUserLevelById(@PathVariable String id, HttpServletRequest request) {
+        // 必须登录（未登录由全局异常处理器返回 40100）
+        User user = userService.getLoginUser(request);
         UserLevel userLevel = userLevelService.getById(id);
         if (userLevel == null) {
             return ResultUtils.error(40400, "闯关记录不存在");
+        }
+        // 只能查看自己的记录；管理员可查看全部
+        if (!userService.isAdmin(user) && !Objects.equals(userLevel.getUserId(), user.getId())) {
+            return ResultUtils.error(40101, "无权访问该闯关记录");
         }
         return ResultUtils.success(userLevel);
     }
