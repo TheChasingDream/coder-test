@@ -44,12 +44,19 @@ const routes = [
     name: 'Admin',
     component: () => import('../views/Admin.vue'),
     meta: { requiresAuth: true, requiresAdmin: true }
+  },
+  {
+    // 兜底：未匹配路由重定向首页
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    redirect: '/home'
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+  scrollBehavior: () => ({ top: 0 })
 })
 
 // 路由守卫
