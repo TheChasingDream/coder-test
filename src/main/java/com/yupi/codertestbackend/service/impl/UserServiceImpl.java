@@ -23,6 +23,7 @@ import java.util.stream.IntStream;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      * 用户登录态键
      */
     public static final String USER_LOGIN_STATE = "user_login";
+
+    /**
+     * 密码编码器（BCrypt，每用户随机盐）
+     */
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @Transactional
     @Override
@@ -73,8 +79,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户名已存在");
         }
 
-        // 加密密码
-        String encryptPassword = DigestUtil.md5Hex(SALT + password);
+        // 加密密码（BCrypt，每用户随机盐）
+        String encryptPassword = passwordEncoder.encode(password);
 
         // 插入数据
         User user = new User();
@@ -114,7 +120,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         // 刷新 Session 里的用户副本，避免本会话读到旧昵称
         loginUser.setNickname(nickname);
-        request.getSession().setAttribute(USER_LOGIN_STATE, loginUser);
+        request.getSession().setAttribute(USER_LOGIN_STATE, loginUser.getId());
 
         return getLoginUserVO(loginUser);
     }
@@ -135,38 +141,56 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "密码错误");
         }
 
-        // 加密
-        String encryptPassword = DigestUtil.md5Hex(SALT + password);
-
-        // 查询用户是否存在
+        // 按用户名查用户（BCrypt 盐随机，无法再用密码作为查询条件）
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("username", username);
-        queryWrapper.eq("password", encryptPassword);
         User user = this.baseMapper.selectOne(queryWrapper);
-
-        // 用户不存在
         if (user == null) {
-            log.info("user login failed, username cannot match password");
+            log.info("user login failed, no such username: {}", username);
             throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户不存在或密码错误");
         }
 
-        // 记录用户的登录态
-        request.getSession().setAttribute(USER_LOGIN_STATE, user);
+        // 校验密码：优先 BCrypt；失败再回退旧 MD5，通过则平滑升级为 BCrypt
+        if (passwordEncoder.matches(password, user.getPassword())) {
+            // BCrypt 校验通过
+        } else if (DigestUtil.md5Hex(SALT + password).equals(user.getPassword())) {
+            User upgrade = new User();
+            upgrade.setId(user.getId());
+            upgrade.setPassword(passwordEncoder.encode(password));
+            this.updateById(upgrade);
+            log.info("用户 {} 密码已从旧 MD5 平滑升级为 BCrypt", user.getId());
+        } else {
+            log.info("user login failed, password mismatch: {}", username);
+            throw new BusinessException(ErrorCode.PARAMS_ERROR.getCode(), "用户不存在或密码错误");
+        }
+
+        // 记录登录态：Session 只存 userId
+        request.getSession().setAttribute(USER_LOGIN_STATE, user.getId());
         return this.getLoginUserVO(user);
     }
 
     @Override
     public User getLoginUser(HttpServletRequest request) {
-        // 先判断是否已登录
-        Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
-        User currentUser = (User) userObj;
-        if (currentUser == null || currentUser.getId() == null) {
+        Object loginState = request.getSession().getAttribute(USER_LOGIN_STATE);
+        if (loginState == null) {
             throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
         }
 
-        // 从数据库查询（追求性能的话可以注释，直接走缓存）
-        Long userId = currentUser.getId();
-        currentUser = this.getById(userId);
+        // 兼容：新 Session 只存 userId；旧 Session 存的是整个 User 对象
+        Long userId;
+        if (loginState instanceof User oldUser) {
+            userId = oldUser.getId();
+        } else if (loginState instanceof Number number) {
+            userId = number.longValue();
+        } else {
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
+        }
+        if (userId == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
+        }
+
+        // 每次取最新（同时实现"防僵尸登录"：用户被删则失效）
+        User currentUser = this.getById(userId);
         if (currentUser == null) {
             throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR.getCode(), "未登录");
         }
