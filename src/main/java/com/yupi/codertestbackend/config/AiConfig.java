@@ -3,9 +3,12 @@ package com.yupi.codertestbackend.config;
 import com.yupi.codertestbackend.service.ai.InterviewQuestionSearchTool;
 import com.yupi.codertestbackend.service.ai.LearningResourceTool;
 import com.yupi.codertestbackend.service.ai.LevelGenerationAiService;
+import com.yupi.codertestbackend.service.ai.LevelStreamingAiService;
 import com.yupi.codertestbackend.service.ai.ResultReportAiService;
 import dev.langchain4j.community.model.dashscope.QwenChatModel;
+import dev.langchain4j.community.model.dashscope.QwenStreamingChatModel;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.service.AiServices;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,6 +45,28 @@ public class AiConfig {
                 .apiKey(apiKey)
                 .modelName(modelName)
                 .temperature(temperature)
+                .build();
+    }
+
+    /**
+     * 流式 ChatModel（用于 SSE 逐字输出）
+     */
+    @Bean
+    public StreamingChatModel streamingChatModel() {
+        return QwenStreamingChatModel.builder()
+                .apiKey(apiKey)
+                .modelName(modelName)
+                .temperature(temperature)
+                .build();
+    }
+
+    /**
+     * 流式讲解 AI 服务
+     */
+    @Bean
+    public LevelStreamingAiService levelStreamingAiService(StreamingChatModel streamingChatModel) {
+        return AiServices.builder(LevelStreamingAiService.class)
+                .streamingChatModel(streamingChatModel)
                 .build();
     }
 

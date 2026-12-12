@@ -1,0 +1,15 @@
+package com.yupi.codertestbackend.service.ai;
+
+import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.UserMessage;
+import reactor.core.publisher.Flux;
+
+/**
+ * 关卡讲解流式 AI 服务：逐 token 返回纯文本（Markdown）
+ */
+public interface LevelStreamingAiService {
+
+    @SystemMessage(fromResource = "prompts/level-streaming-system.txt")
+    @UserMessage("{{userMessage}}")
+    Flux<String> stream(String userMessage);
+}

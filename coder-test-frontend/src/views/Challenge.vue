@@ -43,7 +43,25 @@
               <el-icon><MagicStick /></el-icon>
               生成关卡
             </el-button>
-            
+
+            <el-button
+              type="success"
+              size="large"
+              :disabled="streaming"
+              @click="startStream"
+              style="margin-left: 12px;"
+            >
+              <el-icon><VideoPlay /></el-icon>
+              AI 实时讲解（流式）
+            </el-button>
+
+            <div v-if="streaming || streamText" class="stream-panel">
+              <div class="stream-title">
+                AI 实时讲解 <span v-if="streaming">（输出中…）</span>
+              </div>
+              <pre class="stream-text">{{ streamText }}</pre>
+            </div>
+
             <!-- 自定义加载区域 -->
             <div v-if="generating" class="custom-loading-area">
               <img 
@@ -289,7 +307,8 @@ import {
   Check,
   Refresh,
   Close,
-  Star
+  Star,
+  VideoPlay
 } from '@element-plus/icons-vue'
 import GlobalNavbar from '../components/GlobalNavbar.vue'
 import loadingIcon from '../assets/loading.png'
@@ -339,6 +358,43 @@ const loadingPosition = ref({ x: 0, y: 0 })
 const submitLoadingPosition = ref({ x: 0, y: 0 })
 let loadingInterval = null
 let submitLoadingInterval = null
+
+// ===== AI 实时讲解（流式 SSE）=====
+const streamText = ref('')
+const streaming = ref(false)
+let streamEventSource = null
+
+const stopStream = () => {
+  if (streamEventSource) {
+    streamEventSource.close()
+    streamEventSource = null
+  }
+  streaming.value = false
+}
+
+const startStream = () => {
+  if (!user.value) {
+    ElMessage.error('用户未登录，请先登录')
+    router.push('/login')
+    return
+  }
+  stopStream()
+  streamText.value = ''
+  streaming.value = true
+  const salary = user.value.salary || 5000
+  const direction = selectedDirection.value || '全栈开发'
+  const url = `/api/level/generate/stream?salary=${salary}&direction=${encodeURIComponent(direction)}`
+  streamEventSource = new EventSource(url)
+  streamEventSource.onmessage = (event) => {
+    streamText.value += event.data
+  }
+  streamEventSource.onerror = () => {
+    // 服务器正常结束时关闭连接也会触发 onerror，这里关闭以避免自动重连
+    stopStream()
+  }
+}
+
+onUnmounted(stopStream)
 
 // 随机移动函数
 const getRandomPosition = (containerWidth = 300, containerHeight = 180, iconSize = 40) => {
@@ -688,6 +744,29 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.stream-panel {
+  margin-top: 24px;
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 16px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.stream-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.stream-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-secondary);
+  font-family: inherit;
+  margin: 0;
+  line-height: 1.7;
+}
 .challenge-container {
   min-height: 100vh;
   background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);

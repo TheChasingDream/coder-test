@@ -11,11 +11,14 @@ import com.yupi.codertestbackend.model.vo.ResultUtils;
 import com.yupi.codertestbackend.service.AiRateLimiter;
 import com.yupi.codertestbackend.service.LevelService;
 import com.yupi.codertestbackend.service.UserService;
+import com.yupi.codertestbackend.service.ai.LevelStreamingAiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 
 /**
  * 关卡接口
@@ -34,6 +37,9 @@ public class LevelController {
     @Resource
     private AiRateLimiter aiRateLimiter;
 
+    @Resource
+    private LevelStreamingAiService levelStreamingAiService;
+
     @PostMapping("/generate")
     @Operation(summary = "生成关卡")
     public BaseResponse<Level> generateLevel(@RequestBody GenerateLevelRequest generateLevelRequest,
@@ -49,6 +55,19 @@ public class LevelController {
         String direction = generateLevelRequest.getDirection();
         Level level = levelService.generateLevel(salary, direction);
         return ResultUtils.success(level);
+    }
+
+    @GetMapping(value = "/generate/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @Operation(summary = "AI 实时讲解（流式 SSE）")
+    public Flux<String> generateLevelStream(@RequestParam(required = false) Integer salary,
+                                            @RequestParam(required = false) String direction,
+                                            HttpServletRequest request) {
+        User user = userService.getLoginUser(request);
+        aiRateLimiter.check(user.getId());
+        Integer s = salary != null ? salary : user.getSalary();
+        String d = (direction == null || direction.isBlank()) ? "全栈开发" : direction;
+        String userMessage = "当前薪资：" + s + "，学习方向：" + d;
+        return levelStreamingAiService.stream(userMessage);
     }
 
     @GetMapping("/{id}")
