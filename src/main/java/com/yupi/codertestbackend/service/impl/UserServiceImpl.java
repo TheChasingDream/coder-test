@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yupi.codertestbackend.exception.BusinessException;
 import com.yupi.codertestbackend.mapper.UserMapper;
 import com.yupi.codertestbackend.model.dto.user.UserLoginRequest;
+import com.yupi.codertestbackend.model.dto.user.UpdateNicknameRequest;
 import com.yupi.codertestbackend.model.dto.user.UserRegisterRequest;
 import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.enums.UserRoleEnum;
@@ -95,6 +96,27 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         
         return String.valueOf(user.getId());
+    }
+
+    @Override
+    public UserVO updateNickname(UpdateNicknameRequest updateNicknameRequest, HttpServletRequest request) {
+        // 未登录会抛 BusinessException(40100)
+        User loginUser = getLoginUser(request);
+        String nickname = updateNicknameRequest.getNickname().trim();
+
+        // 单条 UPDATE，本身原子 → 无需 @Transactional
+        User update = new User();
+        update.setId(loginUser.getId());
+        update.setNickname(nickname);
+        if (!this.updateById(update)) {
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR.getCode(), "修改昵称失败");
+        }
+
+        // 刷新 Session 里的用户副本，避免本会话读到旧昵称
+        loginUser.setNickname(nickname);
+        request.getSession().setAttribute(USER_LOGIN_STATE, loginUser);
+
+        return getLoginUserVO(loginUser);
     }
 
     @Override

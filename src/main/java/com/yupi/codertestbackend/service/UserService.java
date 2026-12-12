@@ -2,6 +2,7 @@ package com.yupi.codertestbackend.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yupi.codertestbackend.model.dto.user.UserLoginRequest;
+import com.yupi.codertestbackend.model.dto.user.UpdateNicknameRequest;
 import com.yupi.codertestbackend.model.dto.user.UserRegisterRequest;
 import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.vo.UserRankingVO;
@@ -23,6 +24,15 @@ public interface UserService extends IService<User> {
      * @return 新用户 id
      */
     String userRegister(UserRegisterRequest userRegisterRequest);
+
+    /**
+     * 修改当前登录用户的昵称
+     *
+     * @param updateNicknameRequest 新昵称
+     * @param request               请求对象（取登录态）
+     * @return 更新后的用户信息
+     */
+    UserVO updateNickname(UpdateNicknameRequest updateNicknameRequest, HttpServletRequest request);
 
     /**
      * 用户登录

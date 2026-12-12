@@ -1,6 +1,7 @@
 package com.yupi.codertestbackend.controller;
 
 import com.yupi.codertestbackend.model.dto.user.UserLoginRequest;
+import com.yupi.codertestbackend.model.dto.user.UpdateNicknameRequest;
 import com.yupi.codertestbackend.model.dto.user.UserRegisterRequest;
 import com.yupi.codertestbackend.model.entity.User;
 import com.yupi.codertestbackend.model.vo.BaseResponse;
@@ -29,6 +30,13 @@ public class UserController {
     @Operation(summary = "用户注册")
     public BaseResponse<String> userRegister(@Valid @RequestBody UserRegisterRequest userRegisterRequest) {
         return ResultUtils.success(userService.userRegister(userRegisterRequest));
+    }
+
+    @PostMapping("/update-nickname")
+    @Operation(summary = "修改昵称")
+    public BaseResponse<UserVO> updateNickname(@Valid @RequestBody UpdateNicknameRequest updateNicknameRequest,
+                                               HttpServletRequest request) {
+        return ResultUtils.success(userService.updateNickname(updateNicknameRequest, request));
     }
 
     @PostMapping("/login")
