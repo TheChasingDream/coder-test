@@ -53,7 +53,7 @@ public class AiConfig {
      */
     @Bean
     public StreamingChatModel streamingChatModel() {
-        return QwenStreamingChatModel.builder()
+        return QwenStreamingChatModel.builder()// 注意是 QwenStreamingChatModel，不是 QwenChatModel
                 .apiKey(apiKey)
                 .modelName(modelName)
                 .temperature(temperature)
